@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Native Intelligence — Ling LING × Elaia DTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper:       #F2EDE2;
+    --paper-deep:  #EAE3D3;
+    --ink:         #141311;
+    --ink-soft:    #3A362E;
+    --accent:      #2C4A3C;
+    --accent-deep: #1A3025;
+    --gold:        #9B7B3E;
+    --gold-lt:     #C4A462;
+    --rule:        #C9C0AE;
+    --muted:       #6F6A5F;
+    --term-bg:     #181613;
+    --term-text:   #B4AA94;
+    --term-green:  #5C9E72;
+    --term-gold:   #B8944A;
+    --term-dim:    #4A4438;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans:  'Inter', system-ui, sans-serif;
+    --mono:  'JetBrains Mono', 'Menlo', monospace;
+  }
+
+  html { background: var(--paper); scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(at 12% 8%,  rgba(44,74,60,0.04)   0, transparent 38%),
+      radial-gradient(at 88% 92%, rgba(155,123,62,0.045) 0, transparent 38%);
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 200;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.07 0 0 0 0 0.06 0 0 0 0.032 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ─── SCROLL PROGRESS BAR ─────────────────────────────── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    z-index: 999;
+    transition: width 0.1s linear;
+  }
+
+  /* ─── SCROLL REVEAL ───────────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.22, 0.8, 0.32, 1),
+                transform 0.65s cubic-bezier(0.22, 0.8, 0.32, 1);
+  }
+
+  .reveal.from-left {
+    transform: translateX(-20px) translateY(0);
+  }
+
+  .reveal.revealed {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  /* stagger delays applied via JS */
+
+  /* ─── PAGE ──────────────────────────────────────────────── */
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 56px 52px 88px;
+    opacity: 0;
+    animation: fadeUp 0.9s cubic-bezier(0.18, 0.7, 0.28, 1) 0.1s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── MASTHEAD ───────────────────────────────────────────── */
+  .masthead {
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 15px 0 11px;
+    margin-bottom: 42px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .masthead-l, .masthead-r {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .masthead-r { text-align: right; }
+
+  .masthead-l .sub, .masthead-r .sub {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 0.24em;
+  }
+
+  .masthead-r .sub { color: var(--accent); font-weight: 500; }
+
+  /* ─── TITLE BLOCK ────────────────────────────────────────── */
+  .title-block { margin-bottom: 46px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .eyebrow::before {
+    content: "§";
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--gold);
+    margin-right: 10px;
+  }
+
+  .headline {
+    font-family: var(--serif);
+    font-size: clamp(34px, 5.4vw, 50px);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 18px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .headline .line1 { display: block; }
+
+  .headline .line2 {
+    display: block;
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+    min-height: 1.1em;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 3px;
+    height: 0.82em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    margin-left: 3px;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .subtitle {
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.52;
+    max-width: 580px;
+  }
+
+  /* ─── OPENING ────────────────────────────────────────────── */
+  .opening {
+    margin-bottom: 60px;
+    padding-left: 22px;
+    border-left: 1px solid var(--accent);
+  }
+
+  .opening p {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+
+  .opening p strong {
+    font-weight: 500;
+    background: linear-gradient(180deg, transparent 60%, rgba(155,123,62,0.2) 60%, rgba(155,123,62,0.2) 94%, transparent 94%);
+    padding: 0 2px;
+  }
+
+  /* ─── SECTION LABEL ──────────────────────────────────────── */
+  .section-label {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 30px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .section-label .num  { font-family: var(--mono); font-size: 10.5px; color: var(--gold); letter-spacing: 0.2em; }
+  .section-label .ttl  { font-family: var(--serif); font-size: 22px; font-weight: 400; font-style: italic; color: var(--ink); letter-spacing: -0.01em; }
+  .section-label .kck  { margin-left: auto; font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); }
+
+  /* ─── § I  INTELLIGENCE STACK ────────────────────────────── */
+  .stack-section { margin-bottom: 68px; }
+
+  .stack-intro {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    max-width: 600px;
+    line-height: 1.55;
+  }
+
+  /* dark terminal panel */
+  .terminal {
+    background: var(--term-bg);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .term-bar {
+    background: #222018;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .term-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--term-dim); }
+  .term-dot.r { background: #5a2020; }
+  .term-dot.y { background: #5a4a18; }
+  .term-dot.g { background: #1e4428; }
+
+  .term-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--term-dim);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-left: 6px;
+  }
+
+  .term-body { padding: 24px 28px 28px; }
+
+  .term-layer { margin-bottom: 24px; }
+  .term-layer:last-child { margin-bottom: 0; }
+
+  .term-layer-hd {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--term-gold);
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--term-dim);
+    /* hidden initially — revealed by JS */
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .term-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 10px 20px;
+    margin-bottom: 10px;
+    align-items: baseline;
+    /* hidden initially */
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .term-tool {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--term-green);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .term-tool::before { content: "> "; color: var(--term-dim); }
+
+  .term-desc {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--term-text);
+    line-height: 1.5;
+  }
+
+  /* ─── § II  BUILT THINGS ─────────────────────────────────── */
+  .built-section { margin-bottom: 68px; }
+  .built-grid { display: grid; gap: 18px; }
+
+  .built-card {
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--accent);
+    padding: 22px 26px 20px;
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .built-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px -16px rgba(20,19,17,0.32);
+  }
+
+  .built-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .built-name {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+
+  .built-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    padding: 3px 9px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .built-badge.live    { background: rgba(44,74,60,0.1);  color: var(--accent); border: 1px solid rgba(44,74,60,0.3); }
+  .built-badge.proto   { background: rgba(155,123,62,0.1); color: var(--gold);   border: 1px solid rgba(155,123,62,0.3); }
+  .built-badge.ongoing { background: rgba(44,74,60,0.07); color: var(--accent); border: 1px solid rgba(44,74,60,0.2); font-style: italic; }
+
+  .built-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+  .built-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(0,0,0,0.05);
+    padding: 2px 7px;
+    border-radius: 1px;
+    letter-spacing: 0.07em;
+  }
+
+  .built-body {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+
+  .built-body strong { color: var(--ink); font-weight: 500; }
+  .built-body code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(0,0,0,0.07);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  .built-metric {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    padding-top: 10px;
+    border-top: 1px dashed var(--rule);
+  }
+
+  /* ─── § III  KNOWLEDGE IN ACTION ────────────────────────── */
+  .intel-section { margin-bottom: 68px; }
+
+  .intel-intro {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    max-width: 600px;
+    line-height: 1.55;
+  }
+
+  .intel-grid { display: grid; gap: 18px; }
+
+  .intel-card {
+    padding: 22px 26px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--gold);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  .intel-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px -14px rgba(20,19,17,0.28);
+  }
+
+  .intel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .intel-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+
+  .intel-sector {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    border: 1px solid rgba(155,123,62,0.35);
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  .intel-meta {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .intel-meta .stage { color: var(--accent); font-weight: 500; }
+
+  .intel-bullets { list-style: none; padding: 0; }
+
+  .intel-bullets li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 7px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .intel-bullets li::before {
+    content: "→";
+    position: absolute; left: 0; top: 0;
+    color: var(--gold);
+    font-size: 13px;
+  }
+
+  .intel-bullets li strong { color: var(--ink); font-weight: 500; }
+
+  .intel-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    padding: 2px 7px;
+    background: var(--paper-deep);
+    border-radius: 1px;
+    margin-right: 4px;
+    margin-top: 2px;
+  }
+
+  /* ─── SIGN-OFF ────────────────────────────────────────────── */
+  .signoff {
+    margin-top: 66px;
+    padding-top: 26px;
+    border-top: 1px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .signoff-l {
+    font-family: var(--serif);
+    font-size: 15.5px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.5;
+    max-width: 420px;
+  }
+
+  .signoff-l span {
+    font-style: normal;
+    font-weight: 500;
+    font-size: 19px;
+    color: var(--accent);
+    display: block;
+    margin-top: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .signoff-r {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-align: right;
+    line-height: 2;
+  }
+
+  .signoff-r a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px dotted var(--rule); transition: color 0.2s; }
+  .signoff-r a:hover { color: var(--accent); }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .page { padding: 36px 20px 60px; }
+    .headline { font-size: 32px; }
+    .term-row { grid-template-columns: 1fr; gap: 2px 0; }
+    .term-desc { padding-left: 14px; }
+    .built-head, .intel-head { flex-direction: column; gap: 8px; }
+    .section-label { flex-wrap: wrap; }
+    .section-label .kck { margin-left: 0; }
+    .signoff { flex-direction: column; }
+    .signoff-r { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- scroll progress bar -->
+<div id="progress-bar"></div>
+
+<main class="page">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-l">
+      Ling LING · AI-Native Capability Dossier
+      <span class="sub">Companion to Application Dossier DTS3/2026/04</span>
+    </div>
+    <div class="masthead-r">
+      Paris · Deep Tech Analyst
+      <span class="sub">April 2026</span>
+    </div>
+  </header>
+
+  <!-- TITLE BLOCK -->
+  <section class="title-block">
+    <div class="eyebrow">An artifact of the system itself</div>
+    <h1 class="headline">
+      <span class="line1">I don't consume intelligence.</span>
+      <span class="line2" id="typed-line"></span>
+    </h1>
+    <p class="subtitle">
+      This page was designed, structured, and coded using the same Claude Code pipelines that power my weekly deep tech knowledge base — as a working demonstration of the stack described below.
+    </p>
+  </section>
+
+  <!-- OPENING -->
+  <section class="opening reveal">
+    <p>
+      <strong>The most valuable analyst skill in deep tech isn't knowing more — it's processing signal faster, at greater depth, with less noise.</strong> What follows is a map of exactly how I do that: the tools, the things I built, and three DTS3 portfolio companies my system had already surfaced before I sent this application.
+    </p>
+  </section>
+
+  <!-- § I — THE INTELLIGENCE STACK -->
+  <section class="stack-section">
+    <div class="section-label reveal from-left">
+      <span class="num">§ I</span>
+      <span class="ttl">The intelligence stack</span>
+      <span class="kck">Three layers, in operational order</span>
+    </div>
+
+    <p class="stack-intro reveal">
+      Not a list of tools I have used — a tiered system I run weekly to convert raw signal into structured deep tech intelligence.
+    </p>
+
+    <div class="terminal reveal" id="terminal-block">
+      <div class="term-bar">
+        <div class="term-dot r"></div>
+        <div class="term-dot y"></div>
+        <div class="term-dot g"></div>
+        <span class="term-title">ling@elaia-dts ~ intelligence-stack.sh</span>
+      </div>
+      <div class="term-body">
+
+        <div class="term-layer">
+          <div class="term-layer-hd" data-layer="0">Layer 0 — Foundation  ·  pipeline automation &amp; ingestion</div>
+          <div class="term-row" data-layer="0">
+            <span class="term-tool">Claude Code</span>
+            <span class="term-desc">Core pipeline engine — weekly KB ingestion, cross-referencing, synthesis memos across 13 verticals. This page was built with it.</span>
+          </div>
+          <div class="term-row" data-layer="0">
+            <span class="term-tool">n8n</span>
+            <span class="term-desc">Workflow orchestration for automated data collection loops; newsletter parsing, Zotero sync, and alert triggers.</span>
+          </div>
+        </div>
+
+        <div class="term-layer">
+          <div class="term-layer-hd" data-layer="1">Layer 1 — Reasoning  ·  validation &amp; depth</div>
+          <div class="term-row" data-layer="1">
+            <span class="term-tool">Gemini</span>
+            <span class="term-desc">Long-context document analysis — reading 200-page investment reports, scientific papers, SEC filings in a single pass.</span>
+          </div>
+          <div class="term-row" data-layer="1">
+            <span class="term-tool">Perplexity</span>
+            <span class="term-desc">Real-time market signal validation — funding rounds, founder moves, competitor announcements cross-checked against KB entries.</span>
+          </div>
+          <div class="term-row" data-layer="1">
+            <span class="term-tool">Comet</span>
+            <span class="term-desc">AI experiment tracking applied to analysis iterations — versioning hypothesis changes and thesis evolution over time.</span>
+          </div>
+        </div>
+
+        <div class="term-layer">
+          <div class="term-layer-hd" data-layer="2">Layer 2 — Output  ·  communication &amp; artefacts</div>
+          <div class="term-row" data-layer="2">
+            <span class="term-tool">Lovable</span>
+            <span class="term-desc">Rapid prototyping and deployment for interactive analysis deliverables; used for early Lumi hackathon prototype.</span>
+          </div>
+          <div class="term-row" data-layer="2">
+            <span class="term-tool">Notion</span>
+            <span class="term-desc">Structured KB — 145+ tagged entries, relational database linking companies, theses, capital stacks, and exit comps.</span>
+          </div>
+          <div class="term-row" data-layer="2">
+            <span class="term-tool">Canva</span>
+            <span class="term-desc">Investor-ready visual artefacts — Startup Spotlight decks, ecosystem maps, competitive landscape visualisations.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- § II — THREE THINGS BUILT -->
+  <section class="built-section">
+    <div class="section-label reveal from-left">
+      <span class="num">§ II</span>
+      <span class="ttl">Three things I built</span>
+      <span class="kck">Proof of stack, not description of stack</span>
+    </div>
+
+    <div class="built-grid">
+
+      <article class="built-card reveal">
+        <div class="built-head">
+          <h3 class="built-name">Weekly Deep Tech KB</h3>
+          <span class="built-badge ongoing">Ongoing · Live</span>
+        </div>
+        <div class="built-stack">
+          <span class="built-tag">Claude Code</span>
+          <span class="built-tag">n8n</span>
+          <span class="built-tag">Notion</span>
+          <span class="built-tag">Perplexity</span>
+          <span class="built-tag">13 Verticals</span>
+        </div>
+        <p class="built-body">
+          A <strong>145+ entry, cross-referenced knowledge base</strong> rebuilt and updated every week — synthesising 30+ newsletters, investor reports, and research papers into structured intelligence across Computing, Industry, and Life Sciences. Claude Code ingestion pipelines convert raw input into tagged KB entries with capital-stack benchmarks, thesis markers, and exit comp data. The output is a weekly synthesis memo used for sourcing conversations and investment framework development.
+        </p>
+        <div class="built-metric">145 entries · 13 verticals · 30+ sources · weekly cadence</div>
+      </article>
+
+      <article class="built-card reveal">
+        <div class="built-head">
+          <h3 class="built-name">UIGen</h3>
+          <span class="built-badge live">Deployed</span>
+        </div>
+        <div class="built-stack">
+          <span class="built-tag">Next.js 15</span>
+          <span class="built-tag">Anthropic SDK</span>
+          <span class="built-tag">Vercel AI SDK</span>
+          <span class="built-tag">TypeScript</span>
+          <span class="built-tag">Tailwind</span>
+        </div>
+        <p class="built-body">
+          An <strong>AI-powered React component generator</strong> — users describe a UI in natural language, the system streams Claude responses, writes to a virtual file system, and renders a live sandboxed preview in real time. Built on a two-tool architecture (<code>str_replace_editor</code> for precise edits, <code>file_manager</code> for structure) with prompt caching and Prisma + SQLite persistence.
+        </p>
+        <div class="built-metric">Full-stack · Real-time streaming · Virtual FS · Sandboxed preview</div>
+      </article>
+
+      <article class="built-card reveal">
+        <div class="built-head">
+          <h3 class="built-name">Lumi</h3>
+          <span class="built-badge proto">Prototype · MIT Hacking Medicine</span>
+        </div>
+        <div class="built-stack">
+          <span class="built-tag">MediaPipe Hands</span>
+          <span class="built-tag">librosa</span>
+          <span class="built-tag">FastAPI</span>
+          <span class="built-tag">On-device inference</span>
+          <span class="built-tag">Denver II / WHO</span>
+        </div>
+        <p class="built-body">
+          A <strong>clinical AI screener for neurodevelopmental delays</strong> in children under 3 — built at MIT Hacking Medicine (Paris). Combines MediaPipe hand-tracking with librosa acoustic cry analysis into a deterministic clinical rule engine based on Denver II and WHO developmental standards. Designed for French MDR pathway and PECAN reimbursement integration. Addresses a <strong>€28B annual cost of delayed NDD diagnosis in France</strong>.
+        </p>
+        <div class="built-metric">€28B market · French MDR pathway · On-device · Clinical rule engine</div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- § III — KNOWLEDGE IN ACTION -->
+  <section class="intel-section">
+    <div class="section-label reveal from-left">
+      <span class="num">§ III</span>
+      <span class="ttl">Knowledge in action</span>
+      <span class="kck">Three DTS3 companies, pre-application KB entries</span>
+    </div>
+
+    <p class="intel-intro reveal">
+      These are not companies I discovered while writing this application. They are cross-referenced entries already live in my knowledge base — shown here as outputs of the system described in §&nbsp;I.
+    </p>
+
+    <div class="intel-grid">
+
+      <article class="intel-card reveal">
+        <div class="intel-head">
+          <h3 class="intel-name">Enodia Therapeutics</h3>
+          <span class="intel-sector">Life Sciences</span>
+        </div>
+        <div class="intel-meta">
+          <span class="stage">Seed · €20.7M · Jan 2026</span>&nbsp;·&nbsp;Elaia / Pfizer Ventures / Bpifrance · Institut Pasteur spinout
+        </div>
+        <ul class="intel-bullets">
+          <li>ML-enabled targeted protein degradation via the <strong>SEC61 translocon</strong> — novel degradation axis beyond UPS, targeting undruggable proteins in inflammatory, autoimmune, and oncology pipelines</li>
+          <li>Scientifically adjacent to my PROTAC research at Shenzhen Bay Lab and my ML-ADME publication — I can read this pitch without a translator</li>
+          <li><span class="intel-tag">KB cross-ref</span> TechBio foundation-model thesis · Bioptimus European breakout · CytoReason disease-model parallel</li>
+        </ul>
+      </article>
+
+      <article class="intel-card reveal">
+        <div class="intel-head">
+          <h3 class="intel-name">NcodiN</h3>
+          <span class="intel-sector">Computing</span>
+        </div>
+        <div class="intel-meta">
+          <span class="stage">Seed · €16M · Nov 2025</span>&nbsp;·&nbsp;MIG Capital led, Elaia continued · CNRS spinout
+        </div>
+        <ul class="intel-bullets">
+          <li>Photonic interposers with the <strong>world's smallest silicon-integrated laser</strong> — breaking the copper interconnect bandwidth wall for AI hardware scaling</li>
+          <li><span class="intel-tag">KB cross-ref</span> LightGen · CHIPX · photonic-AI-hybrid thesis · Ayar Labs / Lightmatter competitive map already drafted</li>
+          <li>The interconnect problem is the next compute constraint after GPU FLOPS — this is infrastructure, not hardware niche</li>
+        </ul>
+      </article>
+
+      <article class="intel-card reveal">
+        <div class="intel-head">
+          <h3 class="intel-name">Proxima Fusion</h3>
+          <span class="intel-sector">Industry</span>
+        </div>
+        <div class="intel-meta">
+          <span class="stage">€715M raised total</span>&nbsp;·&nbsp;Cherry / Balderton / Elaia DTS3 · Max Planck IPP spinout
+        </div>
+        <ul class="intel-bullets">
+          <li>Stellarator architecture — Europe's most credible path to commercial fusion by the 2030s; avoids tokamak plasma instability through continuous-operation design</li>
+          <li><span class="intel-tag">KB cross-ref</span> European soonicorns table · Feb 2026 Bavaria / RWE / Max Planck agreement · $9.77B global fusion funding landscape</li>
+          <li>Framework read: Witte's "science venture" capital stack — equity to technical de-risk, project finance for FOAK commercial facility</li>
+        </ul>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SIGN-OFF -->
+  <footer class="signoff reveal">
+    <div class="signoff-l">
+      The system is live. I would welcome the chance to put it to work inside DTS3's deal flow from day one.
+      <span>— Ling LING</span>
+    </div>
+    <div class="signoff-r">
+      ling.ling@essec.edu<br>
+      +33 06 6874 6891<br>
+      <a href="https://linkedin.com/in/lingling">linkedin.com/in/lingling</a><br>
+      ESSEC Grande École · Paris
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  // ─── SCROLL PROGRESS BAR ───────────────────────────────
+  const bar = document.getElementById('progress-bar');
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (window.scrollY / max * 100) + '%';
+  }, { passive: true });
+
+  // ─── TYPEWRITER ────────────────────────────────────────
+  (function() {
+    const el = document.getElementById('typed-line');
+    const text = "I build it.";
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    el.appendChild(cursor);
+    function type() {
+      if (i < text.length) {
+        cursor.insertAdjacentText('beforebegin', text[i++]);
+        setTimeout(type, i < 2 ? 90 : 58);
+      }
+    }
+    setTimeout(type, 900);
+  })();
+
+  // ─── SCROLL REVEAL (IntersectionObserver) ──────────────
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  // Stagger cards within a grid
+  function observeWithStagger(selector, baseDelay = 0, step = 130) {
+    document.querySelectorAll(selector).forEach((el, i) => {
+      el.style.transitionDelay = (baseDelay + i * step) + 'ms';
+      revealObserver.observe(el);
+    });
+  }
+
+  // Simple reveal elements
+  document.querySelectorAll('.reveal:not(.built-card):not(.intel-card)').forEach(el => {
+    revealObserver.observe(el);
+  });
+
+  // Staggered card reveals
+  observeWithStagger('.built-card',  0, 140);
+  observeWithStagger('.intel-card',  0, 140);
+
+  // ─── TERMINAL LINE-BY-LINE REVEAL ──────────────────────
+  const terminalBlock = document.getElementById('terminal-block');
+  let terminalTriggered = false;
+
+  const termObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting && !terminalTriggered) {
+      terminalTriggered = true;
+      termObserver.disconnect();
+
+      // Collect all headers and rows in DOM order
+      const items = Array.from(
+        terminalBlock.querySelectorAll('.term-layer-hd, .term-row')
+      );
+
+      items.forEach((item, i) => {
+        setTimeout(() => {
+          item.style.opacity = '1';
+          item.style.transform = 'translateX(0)';
+        }, 180 + i * 95);
+      });
+    }
+  }, { threshold: 0.2 });
+
+  termObserver.observe(terminalBlock);
+</script>
+
+</body>
+</html>
